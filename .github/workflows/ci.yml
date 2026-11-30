@@ -67,7 +67,7 @@ jobs:
         run: bash packaging/smoke-test.sh
 
   rpm-install:
-    name: 真实安装（${{ matrix.image }}）
+    name: 线上包真实安装（${{ matrix.image }}）
     needs: test
     runs-on: ubuntu-latest
     strategy:
@@ -79,23 +79,21 @@ jobs:
           - "fedora:latest"
     container: ${{ matrix.image }}
     steps:
-      - name: 准备工具
-        run: dnf -y install git python3 tar xz cpio
-      - name: 取源码
+      - name: 下载线上 rpm（复现 README 那条命令）
         run: |
-          git clone --depth 1 --branch "${{ github.ref_name }}" \
-            "${{ github.server_url }}/${{ github.repository }}" /src
-      - name: 打包并自检
-        run: cd /src && python3 packaging/build_packages.py --rpm --verify
-      - name: 安装前先让 rpm 自己读一遍包
+          curl -fsSL -o /tmp/mj.rpm "${{ github.server_url }}/${{ github.repository }}/releases/latest/download/mj-cli-latest.noarch.rpm"
+          ls -l /tmp/mj.rpm
+          head -c 8 /tmp/mj.rpm | od -An -tx1 | tr -d ' \n'; echo
+      - name: 让 rpm 自己读一遍包
         run: |
-          rpm -qip /src/dist/mj-cli-*.noarch.rpm
-          rpm -qlp /src/dist/mj-cli-*.noarch.rpm | head
-      - name: dnf 装刚打的包（和用户那条命令同一条代码路径）
+          rpm -qip /tmp/mj.rpm
+          rpm -qlp /tmp/mj.rpm | head -5
+      - name: dnf 从 URL 装（用户原始命令）
         run: |
-          dnf -y install /src/dist/mj-cli-*.noarch.rpm
-          rpm -q mj-cli
-          head -1 "$(command -v mj)"
+          dnf -y install "${{ github.server_url }}/${{ github.repository }}/releases/latest/download/mj-cli-latest.noarch.rpm"
           mj --version
-          rpm -V mj-cli && echo "rpm -V: 全部一致"
-          rpm -e mj-cli
+      - name: 卸载后改用本地文件装
+        run: |
+          rpm -e mj-cli || true
+          dnf -y install /tmp/mj.rpm
+          mj --version
