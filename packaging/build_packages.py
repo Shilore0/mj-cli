@@ -507,7 +507,8 @@ def build_rpm(entries: list[Entry], ver: str, release: int) -> Path:
         basenames.append(base)
 
     main_items: list[tuple[int, int, object]] = [
-        (TAG_HEADERI18NTABLE, RPM_STRING, "C"),
+        # rpmbuild 写的是 STRING_ARRAY（tag 100），别用 STRING——个别解析器按类型严格检查
+        (TAG_HEADERI18NTABLE, RPM_STRING_ARRAY, "C"),
         (TAG_NAME, RPM_STRING, PKG_NAME),
         (TAG_VERSION, RPM_STRING, ver),
         (TAG_RELEASE, RPM_STRING, str(release)),
@@ -548,7 +549,8 @@ def build_rpm(entries: list[Entry], ver: str, release: int) -> Path:
         (TAG_PAYLOADFORMAT, RPM_STRING, "cpio"),
         (TAG_PAYLOADCOMPRESSOR, RPM_STRING, "xz"),
         (TAG_PAYLOADFLAGS, RPM_STRING, "2"),
-        (TAG_FILEDIGESTALGO, RPM_INT32, [DIGEST_MD5] * len(file_meta)),
+        # rpmbuild 里这个标签是单个 INT32（整个包共用一个摘要算法），不是每文件一个
+        (TAG_FILEDIGESTALGO, RPM_INT32, [DIGEST_MD5]),
         (TAG_PAYLOADDIGEST, RPM_STRING_ARRAY, [hashlib.sha256(payload).hexdigest()]),
         (TAG_PAYLOADDIGESTALGO, RPM_INT32, [DIGEST_SHA256]),
     ]

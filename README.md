@@ -105,9 +105,15 @@ mj --version
 Fedora / RHEL / Rocky / openEuler：
 
 ```bash
-sudo dnf install https://github.com/Shilore0/mj-cli/releases/latest/download/mj-cli-latest.noarch.rpm
+curl -fsSL -o /tmp/mj-cli.rpm \
+  https://github.com/Shilore0/mj-cli/releases/latest/download/mj-cli-latest.noarch.rpm
+sudo dnf install /tmp/mj-cli.rpm
 mj --version
 ```
+
+> 别用 `sudo dnf install <URL>` 直装：dnf 的 URL 下载路径在某些发行版（实测
+> openEuler 24.03）会把文件下坏，报 `Can not load RPM file: ...`。
+> 包本身没问题，先用 curl 落盘再装就稳了。
 
 想装固定版本，把 `latest/download` 换成 `download/v版本号` 并用带版本号的文件名：
 
