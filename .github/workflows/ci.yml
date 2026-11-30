@@ -5,6 +5,8 @@ on:
     branches: [main]
     tags-ignore: ["v*"]
   pull_request:
+  # 手动跑一遍全量检查（发版前、或怀疑某个包装不上时）
+  workflow_dispatch:
 
 jobs:
   test:
@@ -63,3 +65,37 @@ jobs:
         run: python packaging/build_packages.py --deb
       - name: 安装 → 校验 → 卸载
         run: bash packaging/smoke-test.sh
+
+  rpm-install:
+    name: 真实安装（${{ matrix.image }}）
+    needs: test
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        image:
+          - "openeuler/openeuler:24.03-lts"
+          - "almalinux:9"
+          - "fedora:latest"
+    container: ${{ matrix.image }}
+    steps:
+      - name: 准备工具
+        run: dnf -y install git python3 tar xz cpio
+      - name: 取源码
+        run: |
+          git clone --depth 1 --branch "${{ github.ref_name }}" \
+            "${{ github.server_url }}/${{ github.repository }}" /src
+      - name: 打包并自检
+        run: cd /src && python3 packaging/build_packages.py --rpm --verify
+      - name: 安装前先让 rpm 自己读一遍包
+        run: |
+          rpm -qip /src/dist/mj-cli-*.noarch.rpm
+          rpm -qlp /src/dist/mj-cli-*.noarch.rpm | head
+      - name: dnf 装刚打的包（和用户那条命令同一条代码路径）
+        run: |
+          dnf -y install /src/dist/mj-cli-*.noarch.rpm
+          rpm -q mj-cli
+          head -1 "$(command -v mj)"
+          mj --version
+          rpm -V mj-cli && echo "rpm -V: 全部一致"
+          rpm -e mj-cli
