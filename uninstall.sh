@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 卸载软链版（install.sh 装的）：只删 ~/.local/bin 下的 mj / MJ，不动仓库文件。
+# 卸载软链版（install.sh 装的）：只删 ~/.local/bin 下的 mj / MJ / doom / rdj / thor，不动仓库文件。
 #
 #   ./uninstall.sh            # 删软链
 #   ./uninstall.sh --purge    # 删软链 + 删掉这一行 PATH 配置
@@ -10,12 +10,13 @@ PURGE=0
 [ "${1:-}" = "--purge" ] && PURGE=1
 
 removed=0
-for name in mj MJ; do
-  if [ -L "$TARGET_DIR/$name" ] || [ -f "$TARGET_DIR/$name" ]; then
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+for name in mj MJ doom rdj thor; do
+  if [[ -L "$TARGET_DIR/$name" && "$(readlink "$TARGET_DIR/$name")" == "$ROOT/bin/mj" ]]; then
     rm -f "$TARGET_DIR/$name" && { echo "已移除 $TARGET_DIR/$name"; removed=1; }
   fi
 done
-[ "$removed" = 0 ] && echo "没有找到已安装的 mj / MJ（$TARGET_DIR）"
+[ "$removed" = 0 ] && echo "没有找到已安装的 mj / MJ / doom / rdj / thor（$TARGET_DIR）"
 
 hash -r 2>/dev/null || true
 

@@ -165,6 +165,10 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> int:
+    from . import titles
+    name = os.path.splitext(invoked_name())[0].lower()
+    if name in titles.COMMANDS:
+        return titles.main(name, argv)
     args = build_parser().parse_args(argv)
 
     if args.where:

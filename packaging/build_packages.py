@@ -50,11 +50,11 @@ DESCRIPTION = """\
 帧在构建期就预渲染成 ANSI 字符串，播放时只做解压和输出，CPU 占用可以忽略。
 """
 
-# 安装布局：程序本体放 /usr/lib/mj-cli，/usr/bin 下只放两个软链
+# 安装布局：程序本体放 /usr/lib/mj-cli，/usr/bin 下只放命令软链
 LIBDIR = "/usr/lib/mj-cli"
 DOCDIR = f"/usr/share/doc/{PKG_NAME}"
 MANDIR = "/usr/share/man/man1"
-BIN_LINKS = [("mj", f"{LIBDIR}/bin/mj"), ("MJ", f"{LIBDIR}/bin/mj")]
+BIN_LINKS = [(name, f"{LIBDIR}/bin/mj") for name in ("mj", "MJ", "doom", "rdj", "thor")]
 
 # 不装进包里的东西：源片、测试、构建脚本、预览图、缓存
 EXCLUDE_DIRS = {"source", "tests", "scripts", "docs", "packaging", "dist", "__pycache__"}

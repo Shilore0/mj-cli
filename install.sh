@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 把 mj / MJ 装进 PATH。默认软链到 ~/.local/bin（改代码即时生效，不复制文件）。
+# 把 mj / MJ / doom / rdj / thor 装进 PATH。默认软链到 ~/.local/bin（改代码即时生效，不复制文件）。
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -14,14 +14,17 @@ PY
 chmod +x "$ROOT/bin/mj"
 mkdir -p "$TARGET_DIR"
 
-# 大小写各装一份：敲 mj 或者 MJ 都能触发（Linux 的文件名区分大小写）
-for name in mj MJ; do
-  ln -sf "$ROOT/bin/mj" "$TARGET_DIR/$name"
-done
-
-echo "已安装："
-for name in mj MJ; do
-  echo "  $TARGET_DIR/$name -> $ROOT/bin/mj"
+for name in mj MJ doom rdj thor; do
+  dest="$TARGET_DIR/$name"
+  if [[ -L "$dest" && "$(readlink "$dest")" == "$ROOT/bin/mj" ]]; then
+    continue
+  fi
+  if [[ -e "$dest" || -L "$dest" ]] || { [[ "$TARGET_DIR" == "$HOME/.local/bin" ]] && command -v "$name" >/dev/null; }; then
+    echo "跳过已有命令 $name，避免覆盖。可用 MJ_BIN_DIR 指定独立目录并调整 PATH。" >&2
+    continue
+  fi
+  ln -sT "$ROOT/bin/mj" "$dest"
+  echo "  $dest -> $ROOT/bin/mj"
 done
 
 case ":$PATH:" in
@@ -34,4 +37,4 @@ case ":$PATH:" in
 esac
 
 echo
-echo "敲 mj（或 MJ）回车试试：各 50% 概率播「倒挂」或「耍帅」。"
+echo "试试 mj、MJ 或独立命令 doom、rdj、thor。"

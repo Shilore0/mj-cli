@@ -2,6 +2,10 @@
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循语义化版本。
 
+## [Unreleased]
+
+- 新增独立终端命令 `doom`、`rdj`、`thor`，播放原创动态字标。保留原有 MJ 行为。
+
 ## [1.9] - 2026-11-12
 
 ### 新增

@@ -9,6 +9,17 @@ Linux 命令行工具，Python 3 标准库实现，无第三方依赖。
 $ mj
 ```
 
+## 独立命令
+
+装好后直接敲 `doom`、`rdj` 或 `thor`。三个命令各自播放两秒原创静音动态字标。
+例如 `thor --theme light --size 36 --repeat 2`。管道中只打印名称，`--force` 强制播放。
+源码安装遇到同名命令会跳过，卸载只移除本仓库创建的软链。
+用 `python3 scripts/build_titles.py` 重建字标和预览（需要 ffmpeg）。
+
+| doom | rdj | thor |
+|---|---|---|
+| ![doom](docs/doom.gif) | ![rdj](docs/rdj.gif) | ![thor](docs/thor.gif) |
+
 ## 长什么样
 
 | 倒挂 | 耍帅 |
@@ -43,7 +54,7 @@ git clone https://github.com/Shilore0/mj-cli.git && cd mj-cli
 ./install.sh
 ```
 
-`install.sh` 会把 `mj`、`MJ` 两个软链指向 `bin/mj`（默认装到 `~/.local/bin`，
+`install.sh` 会把 `mj`、`MJ`、`doom`、`rdj`、`thor` 五个软链指向 `bin/mj`（默认装到 `~/.local/bin`，
 可用 `MJ_BIN_DIR` 改），并提醒你把该目录加进 PATH。不装也能直接跑
 `python3 bin/mj`。
 
@@ -181,7 +192,7 @@ sudo rpm -Uvh mj-cli-1.9-1.noarch.rpm
 
 ```bash
 cd mj-cli
-./uninstall.sh --purge     # 删 mj/MJ 两个软链 + 清掉 ~/.bashrc 里的 PATH 行（自动备份）
+./uninstall.sh --purge     # 删除本项目的命令软链 + 清掉 ~/.bashrc 里的 PATH 行（自动备份）
 hash -r                    # 刷新 bash 的命令缓存，否则可能还提示"未找到"
 command -v mj || echo 已清干净
 rm -rf mj-cli              # 连代码一起删

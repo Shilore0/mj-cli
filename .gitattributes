@@ -15,3 +15,4 @@
 
 bin/mj text eol=lf
 *.sh text eol=lf
+*.gif binary
