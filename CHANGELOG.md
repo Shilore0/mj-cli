@@ -4,6 +4,9 @@
 
 ## [Unreleased]
 
+- Linux 默认用 sudo 安装到 `/opt/mj-cli`，保留独立安装、更新、卸载脚本。用 `--current-dir` 选择源码软链模式。
+- 自动识别系统与当前目录安装。卸载只清理对应的链接和受管理的系统副本，保留源码及 Shell 配置。
+
 - 新增 `mj --doctor`、`mj --test-audio` 和把 WAV 送到客户端的 `mj --ssh-audio`。
 - 外部播放器失败时尝试下一个候选，显示故障原因，保留显式播放器设置。
 

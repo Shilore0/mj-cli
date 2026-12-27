@@ -8,7 +8,7 @@
 
 ```bash
 git clone <repo> && cd mj-cli
-./install.sh          # 装到 ~/.local/bin（只是软链，改代码立即生效）
+./install.sh --current-dir  # 装到 ~/.local/bin（只是软链，改代码立即生效）
 ```
 
 ## 跑测试

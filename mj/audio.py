@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import os
+import shlex
 import shutil
 import subprocess
 import sys
@@ -171,7 +172,11 @@ def doctor(base, items):
     print("运行环境：", sys.platform, "SSH 会话" if is_ssh() else "本机会话")
     if is_ssh():
         print(SSH_NOTE)
-    print("客户端示例：ssh -T 主机 '~/.local/bin/mj hang --ssh-audio' | "
+    launcher = Path(sys.argv[0]).absolute()
+    if launcher.name not in ("mj", "MJ"):
+        launcher = Path(__file__).resolve().parents[1] / "bin/mj"
+    remote = shlex.join([str(launcher), "hang", "--ssh-audio"])
+    print(f"客户端示例：ssh -T 主机 {shlex.quote(remote)} | "
           "ffplay -nodisp -autoexit -loglevel error -probesize 32 -i -")
     print("复联命令仅有动画，以下检查针对 mj / MJ。")
     choices = [cmd for cmd, _ in players()]

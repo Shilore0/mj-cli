@@ -49,8 +49,8 @@ class Heroes(unittest.TestCase):
                 return subprocess.run(args, cwd=ROOT, env=env, capture_output=True,
                                       text=True, check=check, timeout=10)
 
-            run("./install.sh")
-            run("./install.sh")
+            run("./install.sh", "--current-dir")
+            run("./install.sh", "--current-dir")
             for name in heroes.COMMANDS:
                 self.assertEqual(run(name).stdout.strip(), name.upper())
                 self.assertIn(name, run(name, "--help").stdout)
@@ -68,13 +68,13 @@ class Heroes(unittest.TestCase):
                 self.assertEqual(run("mj", name, check=False).returncode, 2)
             for name in ("mj", "MJ"):
                 self.assertIn("hang", run(name, "hang", "--pick-only").stdout)
-            run("./uninstall.sh")
+            run("./uninstall.sh", "--current-dir")
             self.assertFalse(list(Path(folder).iterdir()))
             existing = Path(folder) / "doom"
             existing.write_text("keep")
             other = Path(folder) / "thor"
             other.symlink_to("missing")
-            run("./install.sh")
-            run("./uninstall.sh")
+            run("./install.sh", "--current-dir")
+            run("./uninstall.sh", "--current-dir")
             self.assertEqual(existing.read_text(), "keep")
             self.assertTrue(other.is_symlink())
