@@ -5,6 +5,10 @@
 
 Linux 命令行工具，Python 3 标准库实现，无第三方依赖。
 
+可用 `mj doom`（铁面）、`mj rdj`（墨镜）、`mj thor`（雷霆之锤）点名静态彩蛋。
+试试 `mj DOOM rdj Thor --repeat 2` 连发两轮。关键词不区分大小写，支持与 hang、pose 混排。
+三张图只在终端显示，固定尺寸、无声，不参与默认随机抽取。重定向时只输出标题，加 `--force` 可输出彩色图案。
+
 ```console
 $ mj
 ```

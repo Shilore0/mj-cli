@@ -2,6 +2,10 @@
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循语义化版本。
 
+## [Unreleased]
+
+- 新增 `mj doom`、`mj rdj`、`mj thor` 三个终端静态彩蛋，支持混合连发。
+
 ## [1.9] - 2026-11-12
 
 ### 新增

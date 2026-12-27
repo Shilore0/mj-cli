@@ -11,7 +11,7 @@ import sys
 import unicodedata
 from pathlib import Path
 
-from . import __version__, audio, manifest, term, window
+from . import __version__, audio, cards, manifest, term, window
 from .paths import PROJECT_ROOT, assets_dir
 
 DESCRIPTION = """\
@@ -96,7 +96,7 @@ def parse_sends(words: list[str], repeat: int = 1) -> list[str | None]:
     sends: list[str | None] = []
     for word in words:
         lowered = word.lower()
-        if lowered in ("hang", "pose"):
+        if lowered in ("hang", "pose") or lowered in cards.CARDS:
             sends.append(lowered)
         elif SEND_PATTERN.match(word):
             sends.extend([None] * (len(word) // 2))
@@ -134,8 +134,8 @@ def build_parser() -> argparse.ArgumentParser:
   mj --explain        # 打印这次抽到什么、有没有声音、用哪个素材
 """,
     )
-    parser.add_argument("words", nargs="*", metavar="mj|hang|pose",
-                        help="连发：每个 mj 算一次（mjmjmj = 3 次）；也可写 hang / pose 指定彩蛋")
+    parser.add_argument("words", nargs="*", metavar="mj|hang|pose|doom|rdj|thor",
+                        help="连发：每个 mj 算一次（mjmjmj = 3 次）；也可写 hang / pose 指定动画，doom / rdj / thor 指定静态彩蛋")
     parser.add_argument("--repeat", "-n", type=int, default=1, metavar="N",
                         help="把整串再重复 N 遍（默认 1）")
     parser.add_argument("--list", action="store_true", help="列出可用彩蛋后退出")
@@ -189,6 +189,8 @@ def main(argv: list[str] | None = None) -> int:
             print(f"  {item['id']:<5} {item.get('label', ''):<4} "
                   f"{item.get('duration', 0):.2f}s  {cache.get('count', 0)} 帧  "
                   f"音轨 {item.get('wav', '-'):<9} {sizes}")
+        for key, (label, _, _) in cards.CARDS.items():
+            print(f"  {key:<5} {label}  终端静态彩蛋")
         return 0
 
     rng = random.Random(args.seed) if args.seed is not None else None
@@ -196,21 +198,31 @@ def main(argv: list[str] | None = None) -> int:
     try:
         sends = parse_sends(args.words, args.repeat)
     except ValueError as bad:
-        print(f"不认识「{bad.args[0]}」：位置参数只能写 mj 串（如 mjmjmj）、hang 或 pose。",
+        print(f"不认识「{bad.args[0]}」：位置参数只能写 mj 串（如 mjmjmj）、hang、pose、doom、rdj 或 thor。",
               file=sys.stderr)
         return 2
 
     with_sound, sound_reason = resolve_audio(args.audio, args.no_audio, invoked_name())
 
+    def select(key):
+        if key in cards.CARDS:
+            return {"id": key, "label": cards.CARDS[key][0]}
+        return manifest.pick(items, forced=key, rng=rng)
+
     if args.pick_only:
         # 连发时一行一次，脚本里好数
         for send in sends:
-            effect = manifest.pick(items, forced=send, rng=rng)
+            effect = select(send)
             print(f"{effect['id']}\t{effect.get('label', '')}")
         return 0
 
     if args.explain:
-        effect = manifest.pick(items, forced=sends[0], rng=rng)
+        effect = select(sends[0])
+        if effect["id"] in cards.CARDS:
+            print(f"effect : {effect['id']} ({effect['label']})")
+            print("sound  : off —— 终端静态彩蛋")
+            print(f"sends  : {len(sends)} 次连发")
+            return 0
         wav = base / effect["wav"] if effect.get("wav") else None
         player = audio.find_player()
         print(f"effect : {effect['id']} ({effect.get('label', '')})")
@@ -227,7 +239,7 @@ def main(argv: list[str] | None = None) -> int:
         # 被重定向时不要往管道里塞几兆转义序列，只报一下会播什么
         labels = []
         for send in sends:
-            picked = manifest.pick(items, forced=send, rng=rng)
+            picked = select(send)
             labels.append(picked.get("label", picked["id"]))
         print("、".join(labels))
         return 0
@@ -237,7 +249,14 @@ def main(argv: list[str] | None = None) -> int:
     use_window = args.window
 
     for send in sends:
-        effect = manifest.pick(items, forced=send, rng=rng)
+        effect = select(send)
+        if send in cards.CARDS:
+            try:
+                cards.show(send)
+            except BrokenPipeError:
+                silence_stdout()
+                return 0
+            continue
         fps = args.fps or float(effect.get("fps") or 30)
 
         if use_window:
