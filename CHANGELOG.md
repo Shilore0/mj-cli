@@ -4,6 +4,9 @@
 
 ## [Unreleased]
 
+- 新增 `mj --doctor`、`mj --test-audio` 和把 WAV 送到客户端的 `mj --ssh-audio`。
+- 外部播放器失败时尝试下一个候选，显示故障原因，保留显式播放器设置。
+
 - 新增毁灭博士、雷神和美队三套静音动画，以及 `doom`、`rdj`、`thor`、`steve`、`avengers` 和中文别名。
 - 源码安装保留同名命令，卸载只清理本仓库的软链。
 

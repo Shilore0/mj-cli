@@ -323,9 +323,36 @@ $ mj --repeat 5  # 5 次
 构建素材时会用 PCM 逐字节摘要校验「这个 wav 是不是这条源片的声音」，对不上直接报错，
 防止以后换素材悄悄错配。`mj --explain` 可以随时查看当前抽到的彩蛋用的是哪条音轨。
 
-实际出声要有播放器：Windows 用系统自带的 `winsound`；Linux / macOS 用
-`pw-play` / `paplay` / `aplay` / `ffplay` / `mpv` / `sox` 任意一个，都没有就静音播放
-（动画照常）。也可以 `MJ_AUDIO_CMD=...` 指定自己的命令。
+### 声音排查
+
+```sh
+mj --doctor             # 只读检查 SSH 环境、播放器、Linux 音频设备和 WAV
+mj hang --test-audio    # 在运行命令的机器上试播倒挂音轨
+mj pose --audio         # 让本机播放动画和声音
+```
+
+Windows 优先使用系统自带的 `winsound`。外部播放器依次尝试 `pw-play`、`paplay`、
+`aplay`、`ffplay`、`mpv`、`play`、`cvlc` 和 `afplay`。播放器启动失败或报错退出时，
+只要动画还在播放，就尝试下一项并在结束后报告错误。声音失败不影响动画。
+`MJ_AUDIO_CMD` 指向单个可执行程序，接收一个 WAV 路径参数。指定后只使用该程序。
+
+`--doctor` 找不到播放器或音轨不可读时返回非零。`--test-audio` 失败也会返回非零。
+播放器成功退出时，仍需检查设备连接、系统静音、音量以及默认输出。复联动画没有音轨。
+
+### 无头服务器与 SSH
+
+常规 SSH 会话中的 `MJ` 仍然尝试在服务器播放。在**有扬声器的客户端**安装 ffplay，
+用支持二进制管道的 shell 运行下面的命令，将 `user@host` 替换为 SSH 目标。
+
+```sh
+ssh -T user@host '~/.local/bin/mj hang --ssh-audio' | ffplay -nodisp -autoexit -loglevel error -probesize 32 -i -
+```
+
+用包安装时把远端路径改成 `/usr/bin/mj`。把 `hang` 换成 `pose` 可播放另一段，
+省略角色时随机抽取一次。服务器无需播放器或声卡。标准输出传 WAV，标准错误传 ANSI 动画。
+使用 `-T` 保持两个流分离，勿加 `2>&1`。远端 shell 启动脚本也应避免向标准输出写欢迎语。
+`-probesize 32` 可减少 ffplay 等待音频数据的时间，网络延迟仍可能影响同步。
+此模式只支持单次终端播放，不支持连发、窗口模式或直接输出到 TTY。
 
 ## 两种播放模式
 
