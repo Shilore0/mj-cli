@@ -1,8 +1,9 @@
 PY ?= python3
 
-.PHONY: help test assets package deb rpm smoke install uninstall clean
+.PHONY: heroes help test assets package deb rpm smoke install uninstall clean
 
 help:
+	@echo "make heroes   重建复联静音动画（需要 Pillow）"
 	@echo "make test     跑单元测试"
 	@echo "make assets   重建素材（需要 ffmpeg）"
 	@echo "make package  打 deb + rpm 并自检"
@@ -15,6 +16,9 @@ test:
 
 assets:
 	$(PY) scripts/build_assets.py
+
+heroes:
+	$(PY) scripts/build_heroes.py
 
 package:
 	$(PY) packaging/build_packages.py --verify

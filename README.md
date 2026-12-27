@@ -1,4 +1,4 @@
-# mj —— 命令行版透明蜘蛛侠彩蛋
+# mj —— 命令行版蜘蛛侠与复联彩蛋
 
 敲 `mj`（或 `MJ`）回车，终端里会掉下来一只透明的 Q 版蜘蛛侠：各 50% 的独立概率，
 要么「倒挂」着从天花板垂下来，要么「耍帅」挂着蛛丝比心。
@@ -9,16 +9,32 @@ Linux 命令行工具，Python 3 标准库实现，无第三方依赖。
 $ mj
 ```
 
-## 独立命令
+## 复联彩蛋
 
-装好后直接敲 `doom`、`rdj` 或 `thor`。三个命令各自播放两秒原创静音动态字标。
-例如 `thor --theme light --size 36 --repeat 2`。管道中只打印名称，`--force` 强制播放。
-源码安装遇到同名命令会跳过，卸载只移除本仓库创建的软链。
-用 `python3 scripts/build_titles.py` 重建字标和预览（需要 ffmpeg）。
+安装后直接运行 `doom`、`thor` 或 `steve`。每次播放结束都会恢复原来的终端画面。
 
-| doom | rdj | thor |
+| 毁灭博士 | 雷神 | 美国队长 |
 |---|---|---|
-| ![doom](docs/doom.gif) | ![rdj](docs/rdj.gif) | ![thor](docs/thor.gif) |
+| ![毁灭博士](docs/doom.gif) | ![雷神](docs/thor.gif) | ![美国队长](docs/steve.gif) |
+| `doom`、`rdj`、`doomsday` | `thor` | `steve` |
+| 毁灭博士、我即是毁灭、唐尼 | 雷神、喵喵锤、海总 | 美队、美国翘臀、桃总 |
+
+`avengers`、`复联`、`复仇者集结` 每次从三个角色中随机选一个。中英文名字都是独立命令。
+别名按录屏和角色关系整理，随机规则由本项目定义。原有 `mj` / `MJ` 仍只抽蜘蛛侠。
+
+```sh
+rdj
+thor --theme light --size 36
+steve --fps 18
+avengers --repeat 3
+复联 --pick-only
+```
+
+复联动画是从聊天录屏抠像修复的静音版本，默认每秒 24 帧。GIF 展示的是素材，
+实际终端用真彩色半块字符播放。重定向时只打印命令名，`--force` 强制输出 ANSI。
+源码安装遇到已有同名命令会跳过。若已有同名游戏或开发工具，可用独立的
+`MJ_BIN_DIR` 安装并按路径运行。卸载仅移除指向本仓库的软链。
+这些改动尚未发布，请使用本分支的源码或本地构建包体验。
 
 ## 长什么样
 
@@ -54,7 +70,7 @@ git clone https://github.com/Shilore0/mj-cli.git && cd mj-cli
 ./install.sh
 ```
 
-`install.sh` 会把 `mj`、`MJ`、`doom`、`rdj`、`thor` 五个软链指向 `bin/mj`（默认装到 `~/.local/bin`，
+`install.sh` 会把 `mj`、`MJ` 和 `mj/commands.txt` 中的命令软链指向 `bin/mj`（默认装到 `~/.local/bin`，
 可用 `MJ_BIN_DIR` 改），并提醒你把该目录加进 PATH。不装也能直接跑
 `python3 bin/mj`。
 
@@ -384,6 +400,8 @@ mj-cli/
 │  ├─ render_cells.py         # 构建期的像素→ANSI 渲染器
 │  ├─ window.py               # 可选：透明悬浮窗
 │  └─ audio.py                # 音效播放（paplay/pw-play/aplay/ffplay/mpv…）
+├─ source/heroes/             # 复联透明 WebP 母版
+├─ scripts/build_heroes.py    # 复联 GIF 与终端帧包
 ├─ scripts/build_assets.py    # 素材构建
 ├─ packaging/
 │  ├─ build_packages.py       # 手写 deb / rpm 打包器（纯 Python）

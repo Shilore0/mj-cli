@@ -15,8 +15,6 @@ BLANK = " "
 RESET = "\x1b[0m"
 
 
-def sampler(pack_w: int, pack_h: int, width: int, height: int) -> list[list[int]]:
-    """预计算每个目标像素对应的源字节偏移，避免逐帧做除法。"""
 def sampler(pack_w: int, pack_h: int, width: int, height: int) -> list[list[tuple[int, ...]]]:
     """每个目标像素对应一组源像素偏移（盒式采样，而不是最近邻）。
 

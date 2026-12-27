@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 把 mj / MJ / doom / rdj / thor 装进 PATH。默认软链到 ~/.local/bin（改代码即时生效，不复制文件）。
+# 把 mj / MJ 及复联彩蛋 装进 PATH。默认软链到 ~/.local/bin（改代码即时生效，不复制文件）。
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -14,7 +14,11 @@ PY
 chmod +x "$ROOT/bin/mj"
 mkdir -p "$TARGET_DIR"
 
-for name in mj MJ doom rdj thor; do
+commands=(mj MJ)
+while read -r name effect; do
+  commands+=("$name")
+done < "$ROOT/mj/commands.txt"
+for name in "${commands[@]}"; do
   dest="$TARGET_DIR/$name"
   if [[ -L "$dest" && "$(readlink "$dest")" == "$ROOT/bin/mj" ]]; then
     continue
@@ -37,4 +41,4 @@ case ":$PATH:" in
 esac
 
 echo
-echo "试试 mj、MJ 或独立命令 doom、rdj、thor。"
+echo "试试 mj、MJ 或独立命令 doom、rdj、thor、steve、avengers。"

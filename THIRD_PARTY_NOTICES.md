@@ -11,3 +11,12 @@
 According to the maintainer of this project, the original content came from official Douyin material. The upstream repository currently does not include further evidence of that ownership statement.
 
 Douyin, Spider-Man, Marvel, Sony, and all related names, characters, audio, and visual material belong to their respective rights holders. This project is unofficial and is not affiliated with, authorized by, or endorsed by those parties.
+
+## Avengers chat effects
+
+The three animations in `source/heroes` and their GIF and terminal derivatives
+were adapted from a contributor-supplied Douyin chat screen recording. Changes
+include background removal, compositing, repaired effects and retiming. The
+original recording and its soundtrack are excluded. The project claims no
+rights to the underlying characters or artwork. Permission to redistribute
+these assets has not been verified.

@@ -37,7 +37,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DIST = ROOT / "dist"
 
 PKG_NAME = "mj-cli"
-SUMMARY = "命令行版透明蜘蛛侠彩蛋（抖音「MJ」梗）"
+SUMMARY = "终端里的蜘蛛侠和复联彩蛋"
 MAINTAINER = "mj-cli maintainers <noreply@example.invalid>"
 SECTION = "games"
 LICENSE = "Apache-2.0"
@@ -54,7 +54,9 @@ DESCRIPTION = """\
 LIBDIR = "/usr/lib/mj-cli"
 DOCDIR = f"/usr/share/doc/{PKG_NAME}"
 MANDIR = "/usr/share/man/man1"
-BIN_LINKS = [(name, f"{LIBDIR}/bin/mj") for name in ("mj", "MJ", "doom", "rdj", "thor")]
+COMMANDS = (ROOT / "mj/commands.txt").read_text(encoding="utf-8").splitlines()
+BIN_LINKS = [(name, f"{LIBDIR}/bin/mj") for name in
+             ["mj", "MJ"] + [line.split()[0] for line in COMMANDS]]
 
 # 不装进包里的东西：源片、测试、构建脚本、预览图、缓存
 EXCLUDE_DIRS = {"source", "tests", "scripts", "docs", "packaging", "dist", "__pycache__"}
@@ -116,6 +118,9 @@ mj \\- 命令行版「透明蜘蛛侠」彩蛋
 退出（包括 Ctrl+C）后恢复原屏幕。
 .PP
 帧在构建素材时就预渲染成 ANSI 字符串，运行期只做解压与输出，几乎不占 CPU。
+.SH 复联独立命令
+doom、rdj 和 doomsday 播放毁灭博士，thor 播放雷神，steve 播放美国队长。
+avengers 随机播放其中一个。复联彩蛋为静音终端动画。
 .SH 连发
 位置参数里每出现一次 mj 就播一次，跟抖音里连发消息一样：
 .B mj mjmjmj
