@@ -44,7 +44,8 @@ def load_terminal(base: Path, effect_id: str, theme: str = "dark") -> tuple[dict
     blob_path = base / theme_entry["file"]
     if not blob_path.exists():
         raise AssetError(f"找不到帧包文件：{blob_path}")
-    return {"count": entry["count"], "buckets": theme_entry["buckets"]}, blob_path.read_bytes()
+    return {"count": entry["count"], "fps": entry.get("fps", 30),
+            "buckets": theme_entry["buckets"]}, blob_path.read_bytes()
 
 
 def pick(items: list[dict], forced: str | None = None,

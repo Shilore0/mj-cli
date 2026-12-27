@@ -319,6 +319,12 @@ def build_ansi_pack(ffmpeg: str, source: Path, crop: dict, half_width: int,
         raise SystemExit("解码得到 0 帧，请检查素材")
     frames = [raw.stdout[i * frame_size:(i + 1) * frame_size] for i in range(count)]
 
+    yield from pack_frames(frames, width, height, output)
+
+
+def pack_frames(frames, width, height, output):
+    """共用的 RGBA → 终端帧包编码器。"""
+    count = len(frames)
     for theme in THEMES:
         plan_cache = {}
         blob = bytearray()

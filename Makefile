@@ -1,13 +1,15 @@
 PY ?= python3
 
-.PHONY: help test assets package deb rpm smoke install uninstall clean
+.PHONY: heroes help test assets package deb rpm smoke install install-local uninstall clean
 
 help:
+	@echo "make heroes   重建复联静音动画（需要 Pillow）"
 	@echo "make test     跑单元测试"
 	@echo "make assets   重建素材（需要 ffmpeg）"
 	@echo "make package  打 deb + rpm 并自检"
 	@echo "make smoke    在 Linux 上安装→校验→卸载（需要 sudo）"
-	@echo "make install  软链到 ~/.local/bin"
+	@echo "make install  系统安装到 /opt/mj-cli"
+	@echo "make install-local  从当前目录链接到 ~/.local/bin"
 	@echo "make clean    清理构建产物与缓存"
 
 test:
@@ -15,6 +17,9 @@ test:
 
 assets:
 	$(PY) scripts/build_assets.py
+
+heroes:
+	$(PY) scripts/build_heroes.py
 
 package:
 	$(PY) packaging/build_packages.py --verify
@@ -30,6 +35,9 @@ smoke:
 
 install:
 	./install.sh
+
+install-local:
+	./install.sh --current-dir
 
 uninstall:
 	./uninstall.sh

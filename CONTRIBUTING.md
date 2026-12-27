@@ -8,7 +8,7 @@
 
 ```bash
 git clone <repo> && cd mj-cli
-./install.sh          # 装到 ~/.local/bin（只是软链，改代码立即生效）
+./install.sh --current-dir  # 装到 ~/.local/bin（只是软链，改代码立即生效）
 ```
 
 ## 跑测试
@@ -46,3 +46,15 @@ bash packaging/smoke-test.sh                   # 在 Linux 上装一遍、验一
 - 一次提交做一件事，说明写清「为什么」。
 - 改到行为（参数、默认值、输出格式）时，同步更新 `README.md` 与 `CHANGELOG.md`。
 - 提交前请确认 `make test` 和 `make package` 都是绿的。
+
+## 复联动画
+
+`source/heroes/*.webp` 是可编辑的透明动画母版。需要更新时，在构建环境安装
+Pillow 10 或更新版本（需支持动画 WebP），执行 `make heroes`，检查 `docs/*.gif`
+和 `assets/heroes/terminal/`。播放器仍然只用 Python 标准库。按 24 fps 制作母版，
+每个角色只存一套动画。增加别名时同步更新 `mj/commands.txt` 和 `bin/*.cmd`。
+
+录屏参考时间为毁灭博士 38.21–40.20 秒、美队 21.46–23.30 秒、雷神 7.55 秒
+及 35.33–35.75 秒。毁灭博士法阵部分镜像补全，入场遮罩和火焰边缘经过修整。
+雷神飞行用完整姿势补间，落地取自动作连续帧，闪电经过重绘。美队补了淡入淡出。
+录屏中的聊天、输入法、片尾和连续音轨均不随项目分发。

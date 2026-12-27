@@ -47,6 +47,9 @@ if command -v dpkg >/dev/null; then
   step "运行"
   need "/usr/bin/mj 存在且可执行" "test -x /usr/bin/mj"
   need "/usr/bin/MJ 指向同一目标" "test \"\$(readlink -f /usr/bin/MJ)\" = \"\$(readlink -f /usr/bin/mj)\""
+  for hero in doom rdj thor steve doomsday avengers; do
+    need "$hero 独立命令" "/usr/bin/$hero --pick-only | grep -qE '^(doom|thor|steve)'"
+  done
   need "mj --version" "mj --version | grep -q '1.9'"
   need "mj --list 有两个彩蛋" "mj --list | grep -q hang && mj --list | grep -q pose"
   need "mj --pick-only 输出合法" "mj --pick-only | grep -qE '^(hang|pose)'"
@@ -107,6 +110,9 @@ elif command -v rpm >/dev/null; then
   fi
 
   step "运行"
+  for hero in doom rdj thor steve doomsday avengers; do
+    need "$hero 独立命令" "/usr/bin/$hero --pick-only | grep -qE '^(doom|thor|steve)'"
+  done
   need "mj --version" "mj --version | grep -q '1.9'"
   need "mj --list 有两个彩蛋" "mj --list | grep -q hang && mj --list | grep -q pose"
   need "mj --pick-only 输出合法" "mj --pick-only | grep -qE '^(hang|pose)'"

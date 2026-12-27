@@ -1,13 +1,38 @@
-# mj —— 命令行版透明蜘蛛侠彩蛋
+# mj —— 命令行版蜘蛛侠与复联彩蛋
 
 敲 `mj`（或 `MJ`）回车，终端里会掉下来一只透明的 Q 版蜘蛛侠：各 50% 的独立概率，
 要么「倒挂」着从天花板垂下来，要么「耍帅」挂着蛛丝比心。
 
-Linux 命令行工具，Python 3 标准库实现，无第三方依赖。
+运行时使用 Python 3.8 及以上版本的标准库。建议使用支持 24 位真彩色的终端。
 
 ```console
 $ mj
 ```
+
+## 复联彩蛋
+
+安装后直接运行 `doom`、`thor` 或 `steve`。每次播放结束都会恢复原来的终端画面。
+
+| 毁灭博士 | 雷神 | 美国队长 |
+|---|---|---|
+| ![毁灭博士](docs/doom.gif) | ![雷神](docs/thor.gif) | ![美国队长](docs/steve.gif) |
+| `doom`、`rdj`、`doomsday` | `thor` | `steve` |
+| 毁灭博士、我即是毁灭、唐尼 | 雷神、喵喵锤、海总 | 美队、美国翘臀、桃总 |
+
+`avengers`、`复联`、`复仇者集结` 每次从三个角色中随机选一个。中英文名字都是独立命令。
+别名按录屏和角色关系整理，随机规则由本项目定义。原有 `mj` / `MJ` 仍只抽蜘蛛侠。
+
+```sh
+rdj
+thor --theme light --size 36
+steve --fps 18
+avengers --repeat 3
+复联 --pick-only
+```
+
+复联动画是从聊天录屏抠像修复的静音版本，默认每秒 24 帧。GIF 展示的是素材，
+实际终端用真彩色半块字符播放。重定向时只打印命令名，`--force` 强制输出 ANSI。
+如果已有同名工具，请看下方的独立目录安装示例。
 
 ## 长什么样
 
@@ -34,20 +59,42 @@ $ mj
 
 ## 安装
 
-三种方式，任选其一。装完敲 `mj` 回车就有彩蛋。
+### Linux 源码安装
 
-### Linux（源码，改代码即时生效）
+默认安装到 `/opt/mj-cli`，所有用户都能通过 `/usr/local/bin` 使用命令。
+脚本在写入系统目录时调用 sudo，需要密码时由 sudo 在终端中提示。
+已是 root 的用户可直接运行。脚本不安装 Python，也不会改写 Shell 配置。
 
 ```bash
-git clone https://github.com/Shilore0/mj-cli.git && cd mj-cli
+git clone https://github.com/Shilore0/mj-cli.git
+cd mj-cli
 ./install.sh
+mj --where
+doom
 ```
 
-`install.sh` 会把 `mj`、`MJ` 两个软链指向 `bin/mj`（默认装到 `~/.local/bin`，
-可用 `MJ_BIN_DIR` 改），并提醒你把该目录加进 PATH。不装也能直接跑
-`python3 bin/mj`。
+| 模式 | 安装命令 | 命令目录 | 原仓库 |
+|---|---|---|---|
+| 系统安装 | `./install.sh` | `/usr/local/bin` | 确认安装后可以删除 |
+| 当前目录 | `./install.sh --current-dir` | `~/.local/bin` | 直接运行仓库代码，请保留原目录 |
 
-要求：Linux + Python ≥ 3.8 + 支持 24 位真彩色的终端。
+系统副本包含程序、素材、安装与卸载脚本、更新脚本及其 Python 辅助程序。
+它不包含 Git 历史、测试和构建缓存。请勿将个人文件放入系统副本，升级会整体替换该目录。
+如发现 `/opt/mj-cli` 已存在且无法确认归本项目管理，脚本会停止。
+
+当前目录模式也可写成 `--local`，不需要 sudo。请确保 `~/.local/bin` 在 PATH 中。
+如需避开同名程序或为开发版指定单独目录，安装、更新和卸载时都要设置相同的 `MJ_BIN_DIR`。
+
+```bash
+export MJ_BIN_DIR="$HOME/.local/mj-dev/bin"
+./install.sh --current-dir
+"$MJ_BIN_DIR/doom"
+./uninstall.sh --current-dir
+```
+
+安装脚本跳过命令目录里已有的同名文件和其他程序的链接。用 `type -a mj doom`
+确认当前 Shell 会执行哪一份。未安装也可以在仓库运行 `python3 bin/mj`。
+本页描述当前分支，已发布的历史包可能缺少部分命令。
 
 ### Windows
 
@@ -137,63 +184,57 @@ sudo rpm -ivh mj-cli-1.9-1.noarch.rpm  # Fedora / RHEL / Rocky / openSUSE
 
 ## 更新
 
-先看当前版本：`mj --version`。
+### Linux 系统副本
 
-**一键更新（源码安装）**
-
-仓库里带了更新脚本，拉代码 + 刷新安装一次搞定：
+删除源码仓库后也能直接运行下列脚本。检查更新需要 Git 和网络，无需 sudo。
+更新时先在临时目录下载并检查新版，再通过 sudo 替换程序、脚本和命令链接。
 
 ```bash
-./update.sh              # 有更新就拉下来，再刷新软链
-./update.sh --check      # 只看有没有新版本
-./update.sh --force      # 本地改过代码也照样更新（丢弃改动）
+/opt/mj-cli/update.sh --check
+/opt/mj-cli/update.sh
+mj --where
 ```
+
+默认跟踪 `Shilore0/mj-cli` 的 `main` 分支。可用 `MJ_UPDATE_REMOTE` 指定可信的仓库地址，
+用 `MJ_UPDATE_BRANCH` 指定分支。仅对本次调用生效。`--force` 会重新部署相同版本。
+如需从现有副本恢复缺失的命令链接，执行 `/opt/mj-cli/install.sh`。
+
+### Linux 当前目录
+
+在 Git 仓库运行 `./update.sh --current-dir`，默认从 `origin/main` 快进更新并刷新用户链接。
+`--check` 只检查。工作树有改动时请先提交或暂存。**`--force` 会丢弃本地修改和未推送的提交。**
+ZIP 解压版可下载新源码后重新运行安装脚本。
+
+### Windows
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\update.ps1          # Windows
-powershell -ExecutionPolicy Bypass -File .\update.ps1 -Check   # 只检查
+powershell -ExecutionPolicy Bypass -File .\update.ps1 -Check
+powershell -ExecutionPolicy Bypass -File .\update.ps1
 ```
 
-脚本做的事：`git fetch` → 比较版本 → `git merge --ff-only` → 重跑 `install.sh` / `install.ps1`。
-本地有未提交改动时会拒绝更新（提示你 `git stash`），确认不要了就加 `--force`。
-素材（`assets/`）一起更新时会提示。
+### deb / rpm
 
-**手工更新**
-
-```bash
-cd mj-cli && git pull     # 软链没变，不需要重新安装
-mj --version
-```
-
-**deb / rpm**
-
-```bash
-sudo dpkg -i mj-cli_1.9-1_all.deb          # 直接装新包就是升级
-sudo rpm -Uvh mj-cli-1.9-1.noarch.rpm
-```
-
-> 涉及画面或素材的更新（例如 1.4 修掉的蛛丝）必须连 `assets/` 一起换：
-> 更新脚本和 `git pull` 都自带，包方式是装新包。只换代码不换素材，画面还是旧的。
+使用包管理器安装新版，例如 `sudo dpkg -i 新包.deb` 或 `sudo rpm -Uvh 新包.rpm`。
+包管理器维护 `/usr/lib/mj-cli` 和 `/usr/bin`，请勿用源码脚本更新或卸载这些包。
 
 ## 彻底删除
 
 ### 源码安装（Linux）
 
 ```bash
-cd mj-cli
-./uninstall.sh --purge     # 删 mj/MJ 两个软链 + 清掉 ~/.bashrc 里的 PATH 行（自动备份）
-hash -r                    # 刷新 bash 的命令缓存，否则可能还提示"未找到"
-command -v mj || echo 已清干净
-rm -rf mj-cli              # 连代码一起删
+./uninstall.sh                 # 在仓库中自动识别
+/opt/mj-cli/uninstall.sh       # 已删除原仓库时，从系统副本卸载
 ```
 
-不用脚本的话，等价手写：
+任选与现有安装对应的一条命令。
 
-```bash
-rm -f ~/.local/bin/mj ~/.local/bin/MJ
-sed -i '/\.local\/bin/d' ~/.bashrc
-hash -r
-```
+- 系统安装通过 sudo 移除 `/usr/local/bin` 中仍指向项目启动器的命令和别名，再删除带安装标记的 `/opt/mj-cli`。
+- 当前目录安装仅移除指向该目录的命令链接，保留所有源码、素材和 Git 记录。
+- 同时安装两份时，从仓库运行更新或卸载脚本优先操作该仓库的用户链接；从系统副本运行则操作系统安装。
+  也可在仓库中用 `--system` 或 `--current-dir` 明确选择。
+- 不会删除其他程序的链接或更改 Shell 配置。旧参数 `--purge` 仍可使用，行为与普通卸载相同。
+
+如 Shell 仍缓存旧路径，运行 `hash -r`，再用 `type -a mj` 检查其他安装。
 
 ### 源码安装（Windows）
 
@@ -296,9 +337,36 @@ $ mj --repeat 5  # 5 次
 构建素材时会用 PCM 逐字节摘要校验「这个 wav 是不是这条源片的声音」，对不上直接报错，
 防止以后换素材悄悄错配。`mj --explain` 可以随时查看当前抽到的彩蛋用的是哪条音轨。
 
-实际出声要有播放器：Windows 用系统自带的 `winsound`；Linux / macOS 用
-`pw-play` / `paplay` / `aplay` / `ffplay` / `mpv` / `sox` 任意一个，都没有就静音播放
-（动画照常）。也可以 `MJ_AUDIO_CMD=...` 指定自己的命令。
+### 声音排查
+
+```sh
+mj --doctor             # 只读检查 SSH 环境、播放器、Linux 音频设备和 WAV
+mj hang --test-audio    # 在运行命令的机器上试播倒挂音轨
+mj pose --audio         # 让本机播放动画和声音
+```
+
+Windows 优先使用系统自带的 `winsound`。外部播放器依次尝试 `pw-play`、`paplay`、
+`aplay`、`ffplay`、`mpv`、`play`、`cvlc` 和 `afplay`。播放器启动失败或报错退出时，
+只要动画还在播放，就尝试下一项并在结束后报告错误。声音失败不影响动画。
+`MJ_AUDIO_CMD` 指向单个可执行程序，接收一个 WAV 路径参数。指定后只使用该程序。
+
+`--doctor` 找不到播放器或音轨不可读时返回非零。`--test-audio` 失败也会返回非零。
+播放器成功退出时，仍需检查设备连接、系统静音、音量以及默认输出。复联动画没有音轨。
+
+### 无头服务器与 SSH
+
+常规 SSH 会话中的 `MJ` 仍然尝试在服务器播放。在**有扬声器的客户端**安装 ffplay，
+用支持二进制管道的 shell 运行下面的命令，将 `user@host` 替换为 SSH 目标。
+
+```sh
+ssh -T user@host '/usr/local/bin/mj hang --ssh-audio' | ffplay -nodisp -autoexit -loglevel error -probesize 32 -i -
+```
+
+当前目录安装用 `~/.local/bin/mj`，用包安装时把远端路径改成 `/usr/bin/mj`。把 `hang` 换成 `pose` 可播放另一段，
+省略角色时随机抽取一次。服务器无需播放器或声卡。标准输出传 WAV，标准错误传 ANSI 动画。
+使用 `-T` 保持两个流分离，勿加 `2>&1`。远端 shell 启动脚本也应避免向标准输出写欢迎语。
+`-probesize 32` 可减少 ffplay 等待音频数据的时间，网络延迟仍可能影响同步。
+此模式只支持单次终端播放，不支持连发、窗口模式或直接输出到 TTY。
 
 ## 两种播放模式
 
@@ -373,6 +441,8 @@ mj-cli/
 │  ├─ render_cells.py         # 构建期的像素→ANSI 渲染器
 │  ├─ window.py               # 可选：透明悬浮窗
 │  └─ audio.py                # 音效播放（paplay/pw-play/aplay/ffplay/mpv…）
+├─ source/heroes/             # 复联透明 WebP 母版
+├─ scripts/build_heroes.py    # 复联 GIF 与终端帧包
 ├─ scripts/build_assets.py    # 素材构建
 ├─ packaging/
 │  ├─ build_packages.py       # 手写 deb / rpm 打包器（纯 Python）
@@ -382,11 +452,12 @@ mj-cli/
 ├─ source/{hang,pose}/        # Side-by-Side Alpha 源片
 ├─ assets/                    # 构建产物（已提供）
 ├─ docs/                      # README 预览图
-├─ tests/test_mj.py           # 单元测试
+├─ tests/                     # 运行、音频与安装流程测试
 ├─ bin/mj.cmd                 # Windows 启动器（cmd / PowerShell）
-├─ install.sh / uninstall.sh   # Linux（软链）
+├─ scripts/linux_install.py    # 系统副本、当前目录及命令链接管理
+├─ install.sh / uninstall.sh   # Linux 安装与卸载
 ├─ install.ps1 / uninstall.ps1 # Windows（改用户 PATH 与 profile）
-├─ update.sh / update.ps1      # 从 GitHub 一键更新
+├─ update.sh / update.ps1      # 更新脚本
 ├─ Makefile                   # make test / assets / package / smoke
 ├─ .github/workflows/         # CI（测试+打包+真装）与发版
 └─ README.md / RELEASING.md / CONTRIBUTING.md / CHANGELOG.md / LICENSE / THIRD_PARTY_NOTICES.md
@@ -439,6 +510,9 @@ make smoke       # 在 Linux 上装一遍、验一遍、卸掉
   盖在桌面上的效果，用 `--window`。
 
 ## 素材与归属
+
+复联动画来自聊天彩蛋录屏，经过抠像、补帧和特效修整，未包含原始聊天录屏或音轨。
+具体改动见 [CONTRIBUTING.md](CONTRIBUTING.md)。这些素材的再分发授权尚未核实。
 
 两组源视频取自 [MI-KUNs/CN-TikTok-MJ](https://github.com/MI-KUNs/CN-TikTok-MJ)
 （Apache License 2.0），内容据称来自抖音官方彩蛋，上游未提供进一步权属证明。

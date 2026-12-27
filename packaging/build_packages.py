@@ -37,7 +37,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DIST = ROOT / "dist"
 
 PKG_NAME = "mj-cli"
-SUMMARY = "命令行版透明蜘蛛侠彩蛋（抖音「MJ」梗）"
+SUMMARY = "终端里的蜘蛛侠和复联彩蛋"
 MAINTAINER = "mj-cli maintainers <noreply@example.invalid>"
 SECTION = "games"
 LICENSE = "Apache-2.0"
@@ -50,11 +50,13 @@ DESCRIPTION = """\
 帧在构建期就预渲染成 ANSI 字符串，播放时只做解压和输出，CPU 占用可以忽略。
 """
 
-# 安装布局：程序本体放 /usr/lib/mj-cli，/usr/bin 下只放两个软链
+# 安装布局：程序本体放 /usr/lib/mj-cli，/usr/bin 下只放命令软链
 LIBDIR = "/usr/lib/mj-cli"
 DOCDIR = f"/usr/share/doc/{PKG_NAME}"
 MANDIR = "/usr/share/man/man1"
-BIN_LINKS = [("mj", f"{LIBDIR}/bin/mj"), ("MJ", f"{LIBDIR}/bin/mj")]
+COMMANDS = (ROOT / "mj/commands.txt").read_text(encoding="utf-8").splitlines()
+BIN_LINKS = [(name, f"{LIBDIR}/bin/mj") for name in
+             ["mj", "MJ"] + [line.split()[0] for line in COMMANDS]]
 
 # 不装进包里的东西：源片、测试、构建脚本、预览图、缓存
 EXCLUDE_DIRS = {"source", "tests", "scripts", "docs", "packaging", "dist", "__pycache__"}
@@ -116,6 +118,9 @@ mj \\- 命令行版「透明蜘蛛侠」彩蛋
 退出（包括 Ctrl+C）后恢复原屏幕。
 .PP
 帧在构建素材时就预渲染成 ANSI 字符串，运行期只做解压与输出，几乎不占 CPU。
+.SH 复联独立命令
+doom、rdj 和 doomsday 播放毁灭博士，thor 播放雷神，steve 播放美国队长。
+avengers 随机播放其中一个。复联彩蛋为静音终端动画。
 .SH 连发
 位置参数里每出现一次 mj 就播一次，跟抖音里连发消息一样：
 .B mj mjmjmj
@@ -164,6 +169,16 @@ mj \\- 命令行版「透明蜘蛛侠」彩蛋
 .TP
 .B \\-\\-where
 打印安装位置：程序目录、启动器、素材目录、Python 解释器与音频后端。
+.TP
+.B \\-\\-doctor
+只读检查音频环境、播放器候选与音轨。
+.TP
+.B \\-\\-test-audio
+仅在运行命令的主机试播一次音轨，失败时返回非零。
+.TP
+.B \\-\\-ssh-audio
+将单段 WAV 写入标准输出，终端动画写入标准错误。请在客户端用 ssh -T 分离两个流。
+运行 mj --doctor 查看管道示例。
 .TP
 .B \\-\\-audio
 强制播放音效（小写 mj 默认静音，用它开声音）。也可以写成

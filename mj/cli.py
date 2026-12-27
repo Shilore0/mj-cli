@@ -144,6 +144,10 @@ def build_parser() -> argparse.ArgumentParser:
                         help="不播放，打印这次抽到的彩蛋、声音开关和素材路径")
     parser.add_argument("--where", action="store_true",
                         help="打印安装位置：程序目录、启动器、素材、Python、音频后端")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--doctor", action="store_true", help="检查音轨、候选播放器和 SSH 环境，不播放")
+    modes.add_argument("--test-audio", action="store_true", help="只试播一次 WAV，失败返回非零")
+    modes.add_argument("--ssh-audio", action="store_true", help="输出单个 WAV 到管道，动画走标准错误")
     parser.add_argument("--window", action="store_true",
                         help="用透明悬浮窗播放（失败自动退回终端）")
     parser.add_argument("--audio", "--sound", dest="audio", action="store_true",
@@ -165,7 +169,17 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> int:
-    args = build_parser().parse_args(argv)
+    from . import heroes
+    name = os.path.splitext(invoked_name())[0].lower()
+    if name in heroes.COMMANDS:
+        return heroes.main(name, argv)
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    if args.doctor or args.test_audio or args.ssh_audio:
+        if args.where or args.pick_only or args.explain or args.list or args.window:
+            parser.error("音频诊断、试播或 SSH 输出不能与其他输出模式同时使用")
+        if args.repeat != 1 or (args.no_audio and not args.doctor):
+            parser.error("音频试播和 SSH 输出仅支持单次有声播放")
 
     if args.where:
         print_where()
@@ -179,6 +193,9 @@ def main(argv: list[str] | None = None) -> int:
     except manifest.AssetError as error:
         print(error, file=sys.stderr)
         return 2
+
+    if args.doctor:
+        return audio.doctor(base, items)
 
     if args.list:
         print("可用彩蛋：")
@@ -202,6 +219,17 @@ def main(argv: list[str] | None = None) -> int:
 
     with_sound, sound_reason = resolve_audio(args.audio, args.no_audio, invoked_name())
 
+    if args.test_audio or args.ssh_audio:
+        if len(sends) != 1:
+            parser.error("只支持一次播放，请指定 hang 或 pose")
+        if args.test_audio:
+            effect = manifest.pick(items, forced=sends[0], rng=rng)
+            if audio.is_ssh():
+                print(audio.SSH_NOTE, file=sys.stderr)
+            return audio.Sound(base / effect["wav"]).test()
+        if sys.stdout.isatty():
+            parser.error("--ssh-audio 需要输出管道，不能将 WAV 直接写入终端。参见 mj --doctor")
+
     if args.pick_only:
         # 连发时一行一次，脚本里好数
         for send in sends:
@@ -223,7 +251,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"assets : {base}")
         return 0
 
-    if not sys.stdout.isatty() and not args.force:
+    if not sys.stdout.isatty() and not args.force and not args.ssh_audio:
         # 被重定向时不要往管道里塞几兆转义序列，只报一下会播什么
         labels = []
         for send in sends:
@@ -232,7 +260,8 @@ def main(argv: list[str] | None = None) -> int:
         print("、".join(labels))
         return 0
 
-    player = audio.find_player()
+    if with_sound and not args.ssh_audio and audio.is_ssh():
+        print(audio.SSH_NOTE, file=sys.stderr)
     loaded: dict[str, tuple] = {}
     use_window = args.window
 
@@ -258,13 +287,23 @@ def main(argv: list[str] | None = None) -> int:
         align = "top" if effect["id"] == "hang" else "center"
         sound = audio.Sound(base / effect["wav"], enabled=with_sound)
         try:
-            with sound:
-                stage.play(width=args.size, align=align, fps=fps)
+            if args.ssh_audio:
+                # ssh -T 分离两个流。并行写入防止客户端缓冲区满时阻塞动画。
+                from concurrent.futures import ThreadPoolExecutor
+                with (base / effect["wav"]).open("rb") as track, ThreadPoolExecutor(1) as pool:
+                    transfer = pool.submit(shutil.copyfileobj, track, sys.stdout.buffer)
+                    stage.play(width=args.size, align=align, fps=fps, out=sys.stderr)
+                    transfer.result()
+                    sys.stdout.buffer.flush()
+            else:
+                with sound:
+                    stage.play(width=args.size, align=align, fps=fps)
         except BrokenPipeError:
             # 例如 `mj | head`：下游先关了管道，安静退出，别在收尾时再刷一段报错
             silence_stdout()
             return 0
-        except OSError:
+        except OSError as error:
+            print(error, file=sys.stderr)
             return 1
     return 0
 
